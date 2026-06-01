@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TriniRental
 
-## Getting Started
+A vacation property rental website for Trinidad. Property listings are managed by the owner and bookings are handled externally via Airbnb.
 
-First, run the development server:
+**Stack:** Next.js 14 · Tailwind CSS · Prisma · PostgreSQL · NextAuth.js
+
+---
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL (running locally or a hosted instance such as [Neon](https://neon.tech) or [Supabase](https://supabase.com))
+
+### 1. Clone and install dependencies
+
+```bash
+git clone https://github.com/sabaren/Trini-Rental.git
+cd Trini-Rental
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy the example file and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and update each variable:
+
+```env
+# PostgreSQL connection string
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/trini_rental?schema=public"
+
+# Generate a random secret: openssl rand -base64 32
+NEXTAUTH_SECRET="your-random-secret"
+
+# Base URL of your local dev server
+NEXTAUTH_URL="http://localhost:3000"
+
+# Admin login credentials for /admin
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="your-password"
+```
+
+### 3. Set up the database
+
+Run migrations to create the schema:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+### 4. Seed sample data (optional)
+
+Loads 3 sample Trinidad properties so you have something to look at immediately:
+
+```bash
+npm run seed
+```
+
+### 5. Start the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Pages
 
-## Learn More
+| URL | Description |
+|---|---|
+| `/` | Home page — hero, featured properties, CTA |
+| `/listings` | Browse all properties (filterable by bedrooms) |
+| `/listings/[id]` | Property detail page with Airbnb booking button |
+| `/admin` | Protected dashboard — requires login |
+| `/admin/login` | Admin login page |
+| `/admin/listings/new` | Add a new property |
+| `/admin/listings/[id]/edit` | Edit an existing property |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Admin Panel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Navigate to [http://localhost:3000/admin](http://localhost:3000/admin). You will be redirected to the login page.
 
-## Deploy on Vercel
+Sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values you set in `.env`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+From the dashboard you can:
+- Add new properties (title, description, location, price, photos, amenities, Airbnb URL)
+- Edit existing properties
+- Delete properties
+- Mark properties as featured (they appear on the home page)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Useful Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start dev server at localhost:3000 |
+| `npm run build` | Build for production |
+| `npm run seed` | Seed the database with 3 sample properties |
+| `npm run db:migrate` | Run Prisma migrations |
+| `npm run db:generate` | Regenerate Prisma client after schema changes |
+
+---
+
+## Deployment
+
+The easiest way to deploy is [Vercel](https://vercel.com):
+
+1. Push this repo to GitHub
+2. Import it in Vercel
+3. Set the same environment variables from `.env` in the Vercel dashboard
+4. Vercel will run `npm run build` automatically
+
+For the database, a free PostgreSQL instance from [Neon](https://neon.tech) or [Supabase](https://supabase.com) works well with Vercel.
